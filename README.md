@@ -520,3 +520,5 @@ Do not use this application as the sole basis for financial decisions or fraud i
 M.Tech — Artificial Intelligence and Machine Learning
 
 [GitHub](https://github.com/Sai7112) | [Live Application](https://fraudguard-ai-skr.streamlit.app)
+
+[Detailed Technical Documentation](docs/TECHNICAL_DOCUMENTATION.md)
