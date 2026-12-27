@@ -31,6 +31,7 @@ The dashboard provides access to both trained models, historical evaluation metr
 - [How It Works](#how-it-works)
 - [Machine Learning Models](#machine-learning-models)
 - [Results](#results)
+- [Performance Visualizations](#performance-visualizations)
 - [Threshold Selection and Cost Analysis](#threshold-selection-and-cost-analysis)
 - [Model Explainability](#model-explainability)
 - [Application Features](#application-features)
@@ -180,6 +181,154 @@ Both models were evaluated on the same historical test dataset containing 56,746
 | F1-score | 77.55% | **82.49%** |
 | Saved Threshold | 0.238002 | 0.084112 |
 | Brier Score | Not reported | 0.000496 |
+
+## Performance Visualizations
+
+I developed an automated performance report generator to
+visualize the saved evaluation results of both model versions.
+The charts can be reproduced without retraining the models
+or downloading the original transaction dataset.
+
+### Model Performance Comparison
+
+![Model Performance Comparison](assets/performance/model_comparison.png)
+
+The V2 baseline achieves slightly higher Average Precision,
+ROC-AUC and recall. The V3 calibrated ensemble achieves
+higher precision and F1-score while producing fewer false
+fraud alerts.
+
+Rather than selecting a model based on a single metric,
+I compared both versions across multiple evaluation criteria.
+
+### Confusion Matrix Analysis
+
+![Confusion Matrices](assets/performance/confusion_matrices.png)
+
+The evaluation reports contain 56,746 test transactions,
+including 95 fraudulent transactions.
+
+Compared with V2, the V3 model:
+
+- Reduced false positives from 25 to 9 (64% reduction).
+- Improved precision by 13.78 percentage points.
+- Improved F1-score by 4.93 percentage points.
+- Detected 73 fraudulent transactions compared with 76
+  detected by V2.
+
+The percentages displayed in each confusion matrix are
+normalized by the actual class.
+
+These results highlight the trade-off between reducing
+unnecessary fraud alerts and detecting more fraudulent
+transactions.
+
+### Probability Calibration
+
+![Probability Calibration](assets/performance/calibration_comparison.png)
+
+Probability calibration reduced the validation Brier score
+from 0.000428 to 0.000339, representing a relative
+improvement of approximately 20.90%.
+
+The validation Average Precision remained unchanged
+at 0.8974.
+
+This indicates an improvement in the measured probability
+prediction error without changing the observed ranking
+performance on the validation data.
+
+### Business Cost Analysis
+
+![Business Cost Analysis](assets/performance/cost_comparison.png)
+
+The cost analysis evaluates both models using:
+
+Total Cost = (False Positives × FP Cost)
+           + (False Negatives × FN Cost)
+
+At the saved decision thresholds, the break-even
+false-negative to false-positive cost ratio is approximately
+5.33.
+
+- Below this ratio, V3 has a lower illustrative cost.
+- Above this ratio, V2 has a lower illustrative cost.
+- At the break-even ratio, both models have equal cost.
+
+These costs are hypothetical and do not represent actual
+financial losses. Decision thresholds remain fixed throughout
+the comparison.
+
+<details>
+<summary><b>Additional Model Performance Analysis</b></summary>
+
+### Classification Error Comparison
+
+![Classification Errors](assets/performance/error_comparison.png)
+
+### Performance Changes Between Model Versions
+
+![Performance Changes](assets/performance/improvement_summary.png)
+
+### Validation Model Selection
+
+![Validation Comparison](assets/performance/validation_comparison.png)
+
+### Cross-Validation Performance
+
+![Cross Validation](assets/performance/cross_validation.png)
+
+Error bars represent one standard deviation of the
+cross-validation Average Precision scores, not confidence
+intervals.
+
+</details>
+
+<details>
+<summary><b>Feature Importance and Dataset Analysis</b></summary>
+
+### Global Feature Importance
+
+![Global Feature Importance](assets/performance/feature_importance.png)
+
+The chart displays the 15 features with the largest
+absolute permutation importance values.
+
+Permutation importance measures model sensitivity to
+feature shuffling and should not be interpreted as a
+causal relationship.
+
+### Test Set Class Distribution
+
+![Class Distribution](assets/performance/class_distribution.png)
+
+Only approximately 0.167% of the test transactions are
+fraudulent, demonstrating the severe class imbalance
+in the dataset.
+
+This is why Average Precision, precision, recall and
+F1-score are emphasized instead of relying on accuracy
+alone.
+
+</details>
+
+### Reproducing the Performance Charts
+
+Run the following command from the project root:
+
+    python generate_performance_report.py
+
+The script reads the saved JSON and CSV evaluation reports,
+validates their basic structure and generates ten
+visualizations in `assets/performance/`.
+
+No model retraining is required.
+
+The results represent evaluation on the available benchmark
+dataset and do not establish performance in a production
+banking environment.
+
+---
 
 ### Confusion Matrix Results
 
