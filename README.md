@@ -71,31 +71,33 @@ I used stratified sampling to preserve the minority-class distribution across th
 
 ## How It Works
 
-```text
-Credit Card Dataset
-        |
-Data Preprocessing
-        |
-Stratified Data Splitting
-        |
-Model Training and Comparison
-        |
-        +-------------------------+
-        |                         |
-   V2 Baseline              V3 Calibrated
-   Soft Voting              Weighted Voting
-        |                         |
-        +-------------------------+
-                    |
-          Threshold Selection
-                    |
-             Model Evaluation
-                    |
-             Streamlit App
-                    |
-    +---------------+---------------+
-    |               |               |
- Screening     Cost Analysis    Explainability
+```mermaid
+flowchart TD
+    A[Credit Card Dataset] --> B[Data Preprocessing] --> C[Stratified Split]
+    C --> D[Training - 60%]
+    C --> E[Validation - 20%]
+    C --> F[Test - 20%]
+    D --> G[Model Training and Selection]
+    G --> H[V2 Soft Voting]
+    G --> I[V3 Calibrated Weighted Ensemble]
+    H --> J[Threshold Selection]
+    I --> J
+    E --> J
+    E --> G
+    J --> K[Historical Test Evaluation]
+    F --> K
+    K --> L[Saved Models and Reports] --> M[Streamlit Dashboard]
+    M --> N[Screening]
+    M --> O[Model Comparison and Cost Analysis]
+    M --> P[Explainability and Analytics]
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef process fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef model fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef output fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    class A,C,D,E,F data
+    class B,G,J,K,L process
+    class H,I model
+    class M,N,O,P output
 ```
 
 The models are trained separately from the application. Once training and evaluation are complete, the trained models and evaluation reports are saved and loaded by the Streamlit dashboard.
@@ -131,6 +133,29 @@ The main changes were:
 - Validation-based threshold selection.
 
 The goal was to improve the balance between precision and recall rather than simply increase overall accuracy.
+
+### V3 Ensemble Architecture
+
+```mermaid
+flowchart TD
+    A[Training Features] --> B[Random Forest]
+    A --> C[XGBoost]
+    A --> D[LightGBM]
+    B --> E[Weighted Voting and Sigmoid Calibration]
+    C --> E
+    D --> E
+    E --> F[Calibrated Fraud Score] --> G{Score at or above threshold?}
+    G -->|Yes| H[Review]
+    G -->|No| I[Not flagged]
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef process fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef model fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef output fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    class A data
+    class B,C,D,E model
+    class F,G process
+    class H,I output
+```
 
 ## Results
 
@@ -252,6 +277,37 @@ The Streamlit application is divided into seven sections.
 | About | Project information and limitations |
 
 Users can switch between the two models, adjust the screening threshold, search and filter transactions, and download prediction results as a CSV file.
+
+### Transaction Screening Workflow
+
+```mermaid
+flowchart TD
+    A[Synthetic Demo] --> D[Input Validation]
+    B[CSV Upload] --> D
+    C[Manual Transaction] --> D
+    D --> E{Valid Input?}
+    E -->|No| F[Validation Error]
+    E -->|Yes| G[Selected Model]
+    G --> H[Fraud Score] --> I{Score at or above threshold?}
+    I -->|Yes| J[Review]
+    I -->|No| K[Not flagged]
+    J --> L[Priority Classification]
+    K --> L
+    L --> M[Screening Results]
+    M --> N[Search and Filter]
+    M --> O[CSV Export]
+    M --> P[Local SHAP Explanation]
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef process fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef model fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef output fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    class A,B,C data
+    class D,E,H,I,L process
+    class G model
+    class J,K,M,N,O,P output
+    classDef error fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    class F error
+```
 
 ### Synthetic Demo
 
@@ -453,6 +509,24 @@ The CI workflow checks dependencies, required files, model checksums, Python syn
 The configured minimum core coverage is 98%.
 
 [View GitHub Actions](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions)
+
+#### Continuous Integration Workflow
+
+```mermaid
+flowchart TD
+    A[Push or Pull Request] --> B[Repository Checkout]
+    B --> C[Python 3.11 Setup] --> D[Install Dependencies]
+    D --> E[Dependency Validation] --> F[Required File Checks]
+    F --> G[SHA-256 Model Verification] --> H[Python Syntax Check]
+    H --> I[Automated Tests] --> J[Core Coverage Analysis] --> K[Upload Test Reports]
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef process fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef model fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
+    classDef output fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    class A data
+    class B,C,D,E,F,G,H,I,J process
+    class K output
+```
 
 ### Logging and Model Integrity
 
