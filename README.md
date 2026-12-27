@@ -18,6 +18,12 @@ The project includes two ensemble models, an interactive Streamlit application, 
 
 The application includes synthetic demonstration data, so you can explore it without downloading the original dataset or training the models.
 
+## Application Preview
+
+![FraudGuard AI Dashboard](assets/screenshots/overview.png)
+
+The dashboard provides access to both trained models, historical evaluation metrics, transaction screening and explainability tools.
+
 ## Table of Contents
 
 - [Dataset](#dataset)
