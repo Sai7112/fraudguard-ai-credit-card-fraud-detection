@@ -6,6 +6,7 @@
 ![Tests](https://img.shields.io/badge/Tests-83%20Passed-brightgreen)
 ![Core Coverage](https://img.shields.io/badge/Core%20Coverage-100%25-brightgreen)
 
+
 ## About the Project
 
 I started this project to understand how machine learning can be used to detect credit card fraud, particularly when fraudulent transactions make up a very small percentage of the available data.
@@ -33,6 +34,7 @@ The dashboard provides access to both trained models, historical evaluation metr
 - [Threshold Selection and Cost Analysis](#threshold-selection-and-cost-analysis)
 - [Model Explainability](#model-explainability)
 - [Application Features](#application-features)
+- [Application Screenshots](#application-screenshots)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
@@ -325,6 +327,57 @@ The application includes 100 independently generated synthetic transactions.
 | V3 Calibrated | 5 | 95 |
 
 These are demonstration screening results, not measures of model accuracy. The synthetic dataset does not contain validated fraud labels.
+
+## Application Screenshots
+
+### Transaction Screening
+
+Screen individual transactions or upload a CSV file to identify potentially fraudulent transactions using either trained model.
+
+![Transaction Screening](assets/screenshots/transaction_screening.png)
+
+### Model Comparison
+
+Compare both model versions using precision, recall, F1-score, ROC-AUC and confusion matrices.
+
+![Model Comparison](assets/screenshots/model_comparison.png)
+
+### Evaluation Curves
+
+Precision-recall and ROC curves illustrate the performance of both models across different classification thresholds.
+
+![Evaluation Curves](assets/screenshots/evaluation_curves.png)
+
+### Cost Analysis
+
+Explore how different false-positive and false-negative costs influence model selection.
+
+![Cost Analysis](assets/screenshots/cost_analysis.png)
+
+### Local Model Explainability
+
+SHAP waterfall charts explain how individual features contribute to a transaction's predicted fraud probability.
+
+![SHAP Explanation](assets/screenshots/shap_explanation.png)
+
+<details>
+<summary><b>View additional analytics and feature importance</b></summary>
+
+### Global Feature Importance
+
+Permutation feature importance helps identify which features contribute most to model performance.
+
+![Feature Importance](assets/screenshots/feature_importance.png)
+
+### Data Analytics
+
+Explore dataset characteristics, class imbalance, duplicate records and data distribution.
+
+![Data Analytics](assets/screenshots/data_analytics.png)
+
+</details>
+
+---
 
 ## Technology Stack
 
