@@ -70,6 +70,10 @@ jobs:
           python -m py_compile generate_demo.py
           python -m py_compile generate_shap_reference.py
           python -m py_compile generate_roc.py
+          python -m py_compile generate_performance_report.py
+
+      - name: Verify performance report generation
+        run: python generate_performance_report.py
 
       - name: Run complete automated test suite
         run: |
@@ -92,4 +96,5 @@ jobs:
             coverage.xml
             htmlcov/
             test-results.xml
+            assets/performance/
           retention-days: 14
