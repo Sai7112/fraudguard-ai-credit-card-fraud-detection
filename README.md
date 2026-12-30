@@ -43,6 +43,7 @@ The dashboard provides access to both trained models, historical evaluation metr
 - [Testing and Continuous Integration](#testing-and-continuous-integration)
 - [Limitations](#limitations)
 - [Future Improvements](#future-improvements)
+- [License](#license)
 
 ## Dataset
 
@@ -584,6 +585,7 @@ fraudguard-ai-credit-card-fraud-detection/
 ├── synthetic_demo.csv
 ├── model_checksums.sha256
 ├── requirements.txt
+├── LICENSE
 ├── DATA_LICENSE.md
 └── README.md
 ```
@@ -873,6 +875,14 @@ See [DATA_LICENSE.md](DATA_LICENSE.md) for additional information.
 **Reference:**
 
 Dal Pozzolo, A., Caelen, O., Johnson, R. A., and Bontempi, G. (2015). Calibrating Probability with Undersampling for Unbalanced Classification. IEEE Symposium Series on Computational Intelligence.
+
+## License
+
+You are free to use, modify and share my original code and documentation, provided you include the copyright and license notice.
+
+The original dataset, dataset-derived files, trained models and third-party materials are not covered by this software license.
+
+For more information, see [LICENSE](LICENSE) and [DATA_LICENSE.md](DATA_LICENSE.md).
 
 ## Disclaimer
 

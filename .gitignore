@@ -6,17 +6,23 @@ __pycache__/
 .venv/
 venv/
 env/
+.venv_verify/
 
-# Testing and coverage
+# Testing and coverage reports
 .pytest_cache/
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
+test-results.xml
 
 # Original datasets
 data/*.csv
 data/*.zip
+
+# Dataset-derived transaction files
+sample_transactions.csv
+reports_v3/shap_reference.csv
 
 # Application logs
 logs/
@@ -25,7 +31,7 @@ logs/
 # Local backup files
 *_backup.py
 
-# Temporary testing files
+# Temporary testing and prediction files
 invalid_transactions.csv
 predictions*.csv
 
@@ -42,19 +48,10 @@ predictions*.csv
 .DS_Store
 Thumbs.db
 
-# Model artifacts
+# Ignore additional trained model artifacts
 models/*.joblib
 models_v3/*.joblib
 
-# Required trained models
+# Keep the required trained models
 !models/fraud.joblib
 !models_v3/fraud.joblib
-# Generated CI reports
-test-results.xml
-# Temporary verification environment
-.venv_verify/
-# Keep model artifacts and dataset-derived transactions local
-models/*.joblib
-models_v3/*.joblib
-sample_transactions.csv
-reports_v3/shap_reference.csv

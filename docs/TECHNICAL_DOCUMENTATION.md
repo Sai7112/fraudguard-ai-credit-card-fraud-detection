@@ -1,6 +1,6 @@
 # FraudGuard AI — Credit Card Fraud Detection
 
-[![CI](https://github.com/Sai7112/fraudguard-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Sai7112/fraudguard-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions/workflows/ci.yml)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fraudguard-ai-skr.streamlit.app)
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Tests](https://img.shields.io/badge/Tests-83%20Passed-brightgreen)
@@ -20,7 +20,7 @@ The application also incorporates automated testing, continuous integration, mod
 
 **Live Application:** https://fraudguard-ai-skr.streamlit.app
 
-**GitHub Repository:** https://github.com/Sai7112/fraudguard-ai
+**GitHub Repository:** https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection
 
 ---
 
@@ -436,15 +436,31 @@ Both models were evaluated on the same previously examined test split. Therefore
 
 | V2 Baseline | V3 Calibrated |
 |---|---|
-| ![V2 PR Curve](reports/pr_curve.png) | ![V3 PR Curve](reports_v3/pr_curve.png) |
+| ![V2 PR Curve](../reports/pr_curve.png) | ![V3 PR Curve](../reports_v3/pr_curve.png) |
 
 ### ROC Curves
 
 | V2 Baseline | V3 Calibrated |
 |---|---|
-| ![V2 ROC Curve](reports/roc_curve.png) | ![V3 ROC Curve](reports_v3/roc_curve.png) |
+| ![V2 ROC Curve](../reports/roc_curve.png) | ![V3 ROC Curve](../reports_v3/roc_curve.png) |
 
 ---
+
+### Performance Charts
+
+I added a script to turn the saved evaluation reports into ten charts. It does not require the original dataset or model retraining.
+
+![Model comparison](../assets/performance/model_comparison.png)
+
+![Confusion matrices](../assets/performance/confusion_matrices.png)
+
+![Calibration comparison](../assets/performance/calibration_comparison.png)
+
+On the validation set, calibration reduced the Brier score from 0.000428 to 0.000339 (about 20.90%). Average precision remained 0.8974.
+
+![Cost comparison](../assets/performance/cost_comparison.png)
+
+The remaining charts cover classification errors, metric changes, validation results, cross-validation, feature importance and test class distribution. See the [performance chart folder](../assets/performance/) for all ten charts.
 
 ## Evaluation Metrics
 
@@ -786,7 +802,7 @@ Displays:
 - Class distribution.
 - Feature summary statistics.
 
-![Class Distribution](reports_v3/class_distribution.png)
+![Class Distribution](../reports_v3/class_distribution.png)
 
 ### 7. About
 
@@ -797,12 +813,18 @@ Provides information about the application, methodology, intended usage and limi
 ## Project Structure
 
 ```text
-fraudguard-ai/
+fraudguard-ai-credit-card-fraud-detection/
 │
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
 │
+├── assets/
+│   ├── screenshots/
+│   ├── performance/
+│   └── testing/
+├── docs/
+│   └── TECHNICAL_DOCUMENTATION.md
 ├── data/
 │   └── .gitkeep
 │
@@ -848,10 +870,12 @@ fraudguard-ai/
 ├── generate_demo.py
 ├── generate_shap_reference.py
 ├── generate_roc.py
+├── generate_performance_report.py
 ├── sample.py
 ├── synthetic_demo.csv
 ├── model_checksums.sha256
 ├── requirements.txt
+├── LICENSE
 ├── DATA_LICENSE.md
 ├── .gitignore
 └── README.md
@@ -870,6 +894,7 @@ fraudguard-ai/
 | generate_demo.py | Synthetic demonstration dataset generation |
 | generate_shap_reference.py | Synthetic SHAP reference generation |
 | generate_roc.py | V2 ROC curve generation |
+| generate_performance_report.py | Generate ten charts from saved evaluation reports |
 | sample.py | Original dataset-based local sampling utility |
 | model_checksums.sha256 | Model integrity verification |
 | requirements.txt | Python dependency versions |
@@ -917,8 +942,8 @@ The original dataset is required only when reproducing the training experiments 
 ### Step 1 — Clone the Repository
 
 ```bash
-git clone https://github.com/Sai7112/fraudguard-ai.git
-cd fraudguard-ai
+git clone https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection.git
+cd fraudguard-ai-credit-card-fraud-detection
 ```
 
 ### Step 2 — Create a Virtual Environment
@@ -985,7 +1010,7 @@ FraudGuard AI is deployed using Streamlit Community Cloud.
 | Parameter | Configuration |
 |---|---|
 | Hosting Platform | Streamlit Community Cloud |
-| Repository | Sai7112/fraudguard-ai |
+| Repository | Sai7112/fraudguard-ai-credit-card-fraud-detection |
 | Branch | main |
 | Main Application File | app_v4.py |
 | Development Python Version | 3.11 |
@@ -1061,6 +1086,16 @@ python generate_roc.py
 ```
 
 The ROC generation utility requires the relevant trained model and evaluation data.
+
+### Generate Performance Charts
+
+From the repository root, run:
+
+```bash
+python generate_performance_report.py
+```
+
+The script reads the saved JSON and CSV reports and writes ten PNG files to `assets/performance/`. No retraining is needed.
 
 Retraining may produce different numerical results and model checksums depending on the execution environment.
 
@@ -1193,7 +1228,17 @@ python -m pytest tests/ -v --cov=fraud_core --cov-branch --cov-report=term-missi
 | Branches covered | 34 |
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Latest local execution time | 43.85 seconds |
+| Recorded local execution time | 44.56 seconds |
+
+The recorded Windows run used Python 3.11.9. GitHub Actions run #15 used Python 3.11.18 on Linux and passed all 83 tests in 23.78 seconds, with 100% statement and branch coverage of `fraud_core.py`.
+
+![Test results](../assets/testing/pytest_results.png)
+
+![Core coverage](../assets/testing/coverage_summary.png)
+
+![Function coverage](../assets/testing/function_coverage.png)
+
+These timings are from separate runs, not a controlled speed comparison.
 
 ### Generate HTML Coverage Report
 
@@ -1226,7 +1271,7 @@ Manual workflow execution is also supported.
 ### CI Pipeline
 
 ```text
-GitHub Push / Pull Request
+GitHub Push / Pull Request / Manual Trigger
              |
              v
       Repository Checkout
@@ -1266,20 +1311,30 @@ GitHub Push / Pull Request
 | Runner | Ubuntu Latest |
 | Python Version | 3.11 |
 | Repository Checkout | actions/checkout@v6 |
+| Python Setup | actions/setup-python@v6 |
+| Artifact Upload | actions/upload-artifact@v6 |
+| Performance Chart Generation | Enabled |
 | Testing Framework | Pytest |
 | Configured Automated Tests | 83 |
-| Minimum Core Coverage | 98% |
+| Minimum Combined Core Coverage | 98% |
 | Statement Coverage | Enabled |
 | Branch Coverage | Enabled |
 | Model Integrity Verification | Enabled |
 | Test Report Upload | Enabled |
-| Latest Full Workflow Status | Passed |
+| Recorded Successful Workflow | #17 (`49accd0`) |
+| Recorded Workflow Duration | 1 minute 31 seconds |
+| Recorded Job Duration | 1 minute 22 seconds |
+
+![Successful CI run](../assets/testing/ci_success.png)
 
 ### Generated CI Artifacts
 
 - XML coverage report.
 - HTML coverage report.
 - JUnit test results.
+- Ten generated performance charts.
+
+The `fraudguard-test-reports` artifact is retained for 14 days.
 
 Workflow configuration:
 
@@ -1289,7 +1344,7 @@ Workflow configuration:
 
 GitHub Actions:
 
-https://github.com/Sai7112/fraudguard-ai/actions
+https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions
 
 ---
 
@@ -1393,12 +1448,13 @@ The project incorporates several measures to improve reproducibility:
 - Documented model training procedures.
 - Saved evaluation reports.
 - Reproducible synthetic data generation.
+- Performance chart generation from saved reports.
 - Model integrity checksums.
 - Automated software testing.
 - Git-based version control.
 - GitHub Actions continuous integration.
 
-An earlier complete local project version was also verified in a newly created Windows virtual environment.
+I checked all 14 pinned packages in the Windows Python 3.11.9 virtual environment. Every installed version matched `requirements.txt`, and `pip check` reported no broken requirements. Transitive dependencies are not fully locked.
 
 Exact numerical reproducibility across different operating systems, hardware and library environments is not guaranteed.
 
@@ -1493,17 +1549,21 @@ Dataset source:
 
 https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
 
-Additional attribution and licensing information is available in:
-
-```text
-DATA_LICENSE.md
-```
+Additional attribution and licensing information is available in [DATA_LICENSE.md](../DATA_LICENSE.md).
 
 ### Research Reference
 
 Dal Pozzolo, A., Caelen, O., Johnson, R. A., and Bontempi, G. (2015). Calibrating Probability with Undersampling for Unbalanced Classification. IEEE Symposium Series on Computational Intelligence.
 
 ---
+
+## Software License
+
+You are free to use, modify and share my original code and documentation, provided you include the copyright and license notice.
+
+The original dataset, dataset-derived files, trained models and third-party materials are not covered by this custom software license.
+
+See [LICENSE](../LICENSE) and [DATA_LICENSE.md](../DATA_LICENSE.md) for details.
 
 ## Disclaimer
 
