@@ -1,6 +1,6 @@
 # FraudGuard AI — Credit Card Fraud Detection
 
-[![CI](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions/workflows/ci.yml)
+[![CI](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions/workflows/ci.yml)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fraudguard-ai-skr.streamlit.app)
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Tests](https://img.shields.io/badge/Tests-83%20Passed-brightgreen)
@@ -552,6 +552,12 @@ fraudguard-ai-credit-card-fraud-detection/
 │
 ├── .github/workflows/
 │   └── ci.yml
+├── assets/
+│   ├── screenshots/
+│   ├── performance/
+│   └── testing/
+├── docs/
+│   └── TECHNICAL_DOCUMENTATION.md
 ├── data/
 ├── models/
 │   └── fraud.joblib
@@ -573,6 +579,7 @@ fraudguard-ai-credit-card-fraud-detection/
 ├── generate_demo.py
 ├── generate_shap_reference.py
 ├── generate_roc.py
+├── generate_performance_report.py
 ├── sample.py
 ├── synthetic_demo.csv
 ├── model_checksums.sha256
@@ -593,6 +600,7 @@ fraudguard-ai-credit-card-fraud-detection/
 | `logger_config.py` | Centralized logging |
 | `generate_demo.py` | Synthetic demonstration data generation |
 | `generate_shap_reference.py` | Synthetic SHAP reference generation |
+| `generate_performance_report.py` | Reproduce performance charts from saved reports |
 
 ## Getting Started
 
@@ -673,11 +681,9 @@ Results and model checksums may differ depending on the execution environment.
 
 ## Testing and Continuous Integration
 
-I added automated tests to check that the application works correctly beyond the model evaluation stage.
+I added automated tests to verify the transaction screening pipeline, saved models, decision logic and Streamlit application beyond model evaluation.
 
-The tests cover input validation, threshold boundary conditions, model integration, transaction screening, cost calculations and Streamlit application behavior.
-
-### Latest Reported Local Test Results
+### Automated Test Results
 
 | Test Category | Passed |
 |---|---:|
@@ -687,14 +693,53 @@ The tests cover input validation, threshold boundary conditions, model integrati
 | Threshold optimization | 1 |
 | **Total** | **83/83** |
 
+The integration tests cover both V2 and V3, including model loading, feature compatibility, prediction consistency, score ranges, saved thresholds and end-to-end screening.
+
+| Metric | Local Windows run | GitHub Actions Linux run (#15) |
+|---|---:|---:|
+| Python version | 3.11.9 | 3.11.18 |
+| Tests passed | 83/83 | 83/83 |
+| Failed tests | 0 | 0 |
+| Core statement coverage | 100% | 100% |
+| Core branch coverage | 100% | 100% |
+| Test execution time | 44.56 seconds | 23.78 seconds |
+
+These are recorded runs, not a controlled comparison of operating system performance.
+
+![Automated Test Results](assets/testing/pytest_results.png)
+
+### Code Coverage
+
 | Coverage Metric | Result |
 |---|---:|
-| Core statement coverage | 100% |
-| Core branch coverage | 100% |
-| Failed tests | 0 |
-| Local execution time | 43.85 seconds |
+| Executable statements | 57 |
+| Missed statements | 0 |
+| Branches | 34 |
+| Partially covered branches | 0 |
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Minimum CI coverage requirement | 98% |
 
-The reported coverage applies specifically to `fraud_core.py`, not the entire repository.
+![Core Code Coverage](assets/testing/coverage_summary.png)
+
+Coverage applies specifically to `fraud_core.py`, not the entire repository. Complete coverage does not guarantee that the application is free of defects.
+
+<details>
+<summary><b>View function-level coverage</b></summary>
+
+![Function-Level Coverage](assets/testing/function_coverage.png)
+
+The report covers input preparation, fraud decisions and cost calculations.
+
+</details>
+
+### Reproducing the Tests
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
 
 Run all tests:
 
@@ -702,19 +747,44 @@ Run all tests:
 python -m pytest tests/ -v
 ```
 
-Run tests with coverage:
+Run tests with statement and branch coverage:
 
 ```bash
 python -m pytest tests/ -v --cov=fraud_core --cov-branch --cov-report=term-missing
 ```
 
+Generate an HTML coverage report:
+
+```bash
+python -m pytest tests/ -v --cov=fraud_core --cov-branch --cov-report=term-missing --cov-report=html
+```
+
+Open `htmlcov/index.html` in a browser. The tests use saved models and demonstration data; retraining is not required.
+
+### Explainability Testing
+
 SHAP waterfall generation was also manually tested for both models. The automated explainability page test checks page availability rather than the complete SHAP computation.
 
 ### GitHub Actions
 
-The CI workflow checks dependencies, required files, model checksums, Python syntax, automated tests and core code coverage.
+I configured CI to run on pushes to main, pull requests targeting main and manual triggers. It checks dependency compatibility, required files, model checksums, Python syntax, reproducible performance chart generation, automated tests and core coverage. The minimum combined statement and branch coverage requirement is 98%.
 
-The configured minimum core coverage is 98%.
+The workflow uses Python 3.11 and v6 of the checkout, setup-python and upload-artifact actions.
+
+![Successful GitHub Actions Workflow](assets/testing/ci_success.png)
+
+#### Recorded Workflow Summary
+
+| Parameter | Result |
+|---|---|
+| Workflow | FraudGuard AI CI |
+| Run | #17 |
+| Commit | `49accd0` |
+| Branch | `main` |
+| Status | Success |
+| Total duration | 1 minute 31 seconds |
+| Testing job duration | 1 minute 22 seconds |
+| Report artifacts | 1 |
 
 [View GitHub Actions](https://github.com/Sai7112/fraudguard-ai-credit-card-fraud-detection/actions)
 
@@ -722,25 +792,40 @@ The configured minimum core coverage is 98%.
 
 ```mermaid
 flowchart TD
-    A[Push or Pull Request] --> B[Repository Checkout]
+    A[Push, Pull Request or Manual Trigger] --> B[Repository Checkout]
     B --> C[Python 3.11 Setup] --> D[Install Dependencies]
     D --> E[Dependency Validation] --> F[Required File Checks]
     F --> G[SHA-256 Model Verification] --> H[Python Syntax Check]
-    H --> I[Automated Tests] --> J[Core Coverage Analysis] --> K[Upload Test Reports]
+    H --> I[Generate Performance Reports] --> J[Automated Tests]
+    J --> K[Core Coverage Analysis] --> L[Upload Test Reports]
     classDef data fill:#DBEAFE,stroke:#2563EB,color:#172554
     classDef process fill:#F1F5F9,stroke:#64748B,color:#0F172A
     classDef model fill:#EDE9FE,stroke:#7C3AED,color:#2E1065
     classDef output fill:#CCFBF1,stroke:#0D9488,color:#134E4A
     class A data
-    class B,C,D,E,F,G,H,I,J process
-    class K output
+    class B,C,D,E,F,H,I,J,K process
+    class G model
+    class L output
 ```
+
+#### Downloadable CI Reports
+
+The `fraudguard-test-reports` artifact contains:
+
+| Report | Purpose |
+|---|---|
+| `test-results.xml` | Machine-readable test results |
+| `coverage.xml` | Machine-readable coverage report |
+| `htmlcov/` | HTML coverage report |
+| `assets/performance/` | Reproducible performance charts |
+
+Reports can be downloaded from the corresponding workflow run during the configured 14-day retention period.
 
 ### Logging and Model Integrity
 
 The application uses centralized logging to record model loading, screening operations, inference times and errors.
 
-SHA-256 checksums are used to verify the integrity of the distributed model artifacts.
+CI compares saved model files against the expected SHA-256 checksums in `model_checksums.sha256`. This helps detect unintended file changes but does not establish authenticity or predictive accuracy.
 
 Only trusted Joblib artifacts should be loaded.
 
